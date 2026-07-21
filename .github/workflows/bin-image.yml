@@ -26,11 +26,12 @@ jobs:
 
   build:
     if: ${{ !failure() && !cancelled() && (github.event_name != 'pull_request' || !contains(github.event.pull_request.labels.*.name, 'ci/validate-only')) }}
-    uses: docker/github-builder/.github/workflows/bake.yml@7d2a02426d4b989616ba5aaee4e879afd4134b0d # v1.6.0
+    uses: docker/github-builder/.github/workflows/bake.yml@073833262a23a17675c95c4541ab063b7646756b # v1.9.0
     needs:
       - validate-dco
     permissions:
-      contents: read # same as global permission
+      contents: write # same as global permission
+      packages: write
       id-token: write # for signing attestation(s) with GitHub OIDC Token
     with:
       setup-qemu: true
@@ -46,7 +47,7 @@ jobs:
         PRODUCT=moby-bin
         PACKAGER_NAME=The Moby Project
       meta-images: |
-        moby/moby-bin
+        ghcr.io/loong64/moby/moby-bin
       ### versioning strategy
       ## push tag docker-v23.0.0
       # moby/moby-bin:23.0.0
@@ -67,6 +68,6 @@ jobs:
         type=semver,pattern={{major}},match=docker-(.*)
     secrets:
       registry-auths: |
-        - registry: docker.io
-          username: ${{ secrets.DOCKERHUB_MOBYBIN_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_MOBYBIN_TOKEN }}
+        - registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
