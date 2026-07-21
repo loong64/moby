@@ -32,7 +32,8 @@ jobs:
     needs:
       - validate-dco
     permissions:
-      contents: read # same as global permission
+      contents: write # same as global permission
+      packages: write
       id-token: write # for signing attestation(s) with GitHub OIDC Token
     with:
       setup-qemu: true
@@ -48,7 +49,7 @@ jobs:
         PRODUCT=moby-bin
         PACKAGER_NAME=The Moby Project
       meta-images: |
-        moby/moby-bin
+        ghcr.io/loong64/moby/moby-bin
       ### versioning strategy
       ## push tag docker-v23.0.0
       # moby/moby-bin:23.0.0
@@ -69,6 +70,6 @@ jobs:
         type=semver,pattern={{major}},match=docker-(.*)
     secrets:
       registry-auths: |
-        - registry: docker.io
-          username: ${{ secrets.DOCKERHUB_MOBYBIN_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_MOBYBIN_TOKEN }}
+        - registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
